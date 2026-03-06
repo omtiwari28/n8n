@@ -1,0 +1,302 @@
+{
+  "name": "Summary Sender Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1t3dmXZVLsLWmi47UXrLVa2Khn60-bAUUiDDx-53h3vI",
+          "mode": "list",
+          "cachedResultName": "Online Retail Dataset",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t3dmXZVLsLWmi47UXrLVa2Khn60-bAUUiDDx-53h3vI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t3dmXZVLsLWmi47UXrLVa2Khn60-bAUUiDDx-53h3vI/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -96
+      ],
+      "id": "8afe3a06-b9e9-4525-b23a-5d348de2cc0b",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "NO9RtV5VGAEeB0Sw",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "trudrakshi9@gmail.com",
+        "subject": "Bill report",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": ""
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        -96
+      ],
+      "id": "0bb80073-5238-4e66-a388-11c0babebc0e",
+      "name": "Send a message",
+      "webhookId": "dc18654c-1c80-43f8-a3a9-a7e7f0814607",
+      "executeOnce": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NsUncepHLC5PzSNd",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d8763982-ea2c-4281-9b30-bfe279edfa88",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        800,
+        -96
+      ],
+      "id": "ec1fe940-51cf-4f88-af8f-421522d432db",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "173Z3ZtNKlVblTsBgv6bNg3E5r1sW9iO14CjWICyO_hg",
+          "mode": "list",
+          "cachedResultName": "RSS Feeder",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/173Z3ZtNKlVblTsBgv6bNg3E5r1sW9iO14CjWICyO_hg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 147845665,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/173Z3ZtNKlVblTsBgv6bNg3E5r1sW9iO14CjWICyO_hg/edit#gid=147845665"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sent": "=Sent to {{ $json.id }}"
+          },
+          "matchingColumns": [
+            "Sent"
+          ],
+          "schema": [
+            {
+              "id": "Sent",
+              "displayName": "Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -112
+      ],
+      "id": "6bbf2263-ad9d-4132-9bbf-c3625b17d2b5",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YC9qu5kNKB7GCyPO",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write an email containg the summary of{{ $json.Description }} {{ $json.Quantity }}{{ $json.UnitPrice }}{{ $json.Country }}\n\ncreate it in HTMl format and make it consize\n\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        -96
+      ],
+      "id": "fcb7fb38-c7ee-439b-a880-70b8e48ac912",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        296,
+        112
+      ],
+      "id": "5975de39-5a97-476b-b516-fac85b30b9d0",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "090C783hUbLhLOQZ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Logging\n**If true then adds to the sheet**",
+        "height": 256,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -176
+      ],
+      "id": "385dde2f-d92d-4cbf-bdb0-83d8c8b10f8a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Activating LLM and sending it to gmail\n",
+        "height": 432,
+        "width": 480,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -176
+      ],
+      "id": "9584cdeb-a148-4948-9120-5466ec801428",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f28c65c7-5fe1-4040-a7d3-c4e3d7100e7c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "edb53ce6b14ea899c98e0f8ee6eaded7d5bd52d6ec76715021ba8cbf292ebae3"
+  },
+  "id": "z8p7tEcSPnDdy0Fp",
+  "tags": []
+}
